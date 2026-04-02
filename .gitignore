@@ -1,0 +1,29 @@
+# Environment
+.env
+venv/
+.venv/
+node_modules/
+
+# Data and logs
+data/*.csv
+data/*.xlsx
+logs/
+*.log
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Build and distribution
+dist/
+build/
+*.egg-info/
+
+# Score and temp files
+score.json
+*.tmp
+*.temp

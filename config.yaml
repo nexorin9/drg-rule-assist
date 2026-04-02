@@ -1,0 +1,25 @@
+# DRG 分组规则辅助工具配置文件
+# 可通过环境变量 DRG_CONFIG_PATH 指定自定义配置文件路径
+
+# 数据文件路径配置
+data:
+  # ICD-10 诊断编码表路径
+  icd10_csv_path: "data/icd10_sample.csv"
+  # ICD-9-CM-3 手术编码表路径
+  icd9_cm3_csv_path: "data/icd9_cm3_sample.csv"
+  # MDC 主诊分类规则路径
+  mdc_rules_csv_path: "data/mdc_rules.csv"
+  # ADRG 核心DRG规则路径
+  adrg_rules_csv_path: "data/adrg_rules.csv"
+
+# 分组配置
+grouping:
+  # 严格模式：true=必须完全匹配，false=允许模糊前缀匹配
+  strict_mode: false
+
+# 输出配置
+output:
+  # 默认输出格式（text/json/html）
+  default_format: "text"
+  # 是否显示置信度
+  show_confidence: true

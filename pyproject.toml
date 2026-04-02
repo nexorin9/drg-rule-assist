@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "drg-rule-assist"
+version = "1.0.0"
+description = "DRG分组规则辅助工具 - 读取病案首页数据，用ICD对照表+DRG分组规则库，输出推荐DRG组别+入组依据条款"
+requires-python = ">=3.8"
+dependencies = [
+    "pandas>=2.0",
+    "click>=8.0",
+    "pydantic>=2.0",
+    "jinja2>=3.0",
+    "tqdm>=4.0",
+    "pyyaml>=6.0",
+    "tabulate>=0.9",
+]
+
+[project.scripts]
+drg-assist = "src.cli:drg_assist"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["src*"]

@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ config.title }}</title>
+    <style>
+        {% if config.include_css %}
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+        }
+
+        h1 {
+            font-size: 24px;
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            font-size: 18px;
+            color: #34495e;
+            margin-top: 25px;
+            margin-bottom: 15px;
+            padding-left: 10px;
+            border-left: 4px solid #3498db;
+        }
+
+        .patient-info {
+            background: #ecf0f1;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .patient-info table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .patient-info td {
+            padding: 5px 10px;
+        }
+
+        .patient-info td:first-child {
+            font-weight: bold;
+            width: 120px;
+            color: #7f8c8d;
+        }
+
+        .drg-result-card {
+            border: 2px solid #3498db;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            background: linear-gradient(to bottom, #ebf5fb, #d4e6f1);
+        }
+
+        .drg-result-card .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .drg-code {
+            font-size: 32px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .drg-name {
+            font-size: 20px;
+            color: #34495e;
+            margin-left: 15px;
+        }
+
+        .confidence-badge {
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .confidence-high {
+            background: #27ae60;
+            color: white;
+        }
+
+        .confidence-medium {
+            background: #f39c12;
+            color: white;
+        }
+
+        .confidence-low {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .ambiguous-warning {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 6px;
+            padding: 12px;
+            margin-top: 15px;
+            color: #856404;
+        }
+
+        .basis-clauses {
+            background: #f8f9fa;
+            border-radius: 6px;
+            padding: 15px;
+            margin-top: 15px;
+        }
+
+        .basis-clauses h3 {
+            font-size: 14px;
+            color: #7f8c8d;
+            margin-bottom: 10px;
+        }
+
+        .basis-clauses ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .basis-clauses li {
+            padding: 6px 0;
+            border-bottom: 1px solid #e9ecef;
+            font-family: "Consolas", "Monaco", monospace;
+            font-size: 13px;
+        }
+
+        .basis-clauses li:last-child {
+            border-bottom: none;
+        }
+
+        .icd-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 13px;
+        }
+
+        .icd-table th,
+        .icd-table td {
+            border: 1px solid #dee2e6;
+            padding: 8px 12px;
+            text-align: left;
+        }
+
+        .icd-table th {
+            background: #f8f9fa;
+            font-weight: bold;
+            color: #495057;
+        }
+
+        .icd-table tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .icd-table .code {
+            font-family: "Consolas", "Monaco", monospace;
+            font-weight: bold;
+            color: #3498db;
+        }
+
+        .icd-table .name {
+            color: #2c3e50;
+        }
+
+        .icd-table .category {
+            color: #7f8c8d;
+            font-size: 12px;
+        }
+
+        .footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #dee2e6;
+            text-align: center;
+            color: #95a5a6;
+            font-size: 12px;
+        }
+
+        .section {
+            margin-bottom: 25px;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .container {
+                box-shadow: none;
+                padding: 20px;
+            }
+
+            .no-print {
+                display: none;
+            }
+        }
+        {% else %}
+        /* Minimal CSS when include_css is False */
+        body { font-family: sans-serif; }
+        table { border-collapse: collapse; width: 100%; }
+        td, th { border: 1px solid #ccc; padding: 8px; }
+        {% endif %}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>{{ config.title }}</h1>
+
+        <!-- 患者信息卡片 -->
+        <div class="patient-info">
+            <table>
+                <tr>
+                    <td>患者ID</td>
+                    <td>{{ patient_id or '未提供' }}</td>
+                </tr>
+                <tr>
+                    <td>生成时间</td>
+                    <td>{{ now.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- DRG 分组结果 -->
+        <div class="drg-result-card">
+            <div class="header">
+                <div>
+                    <span class="drg-code">{{ result.drg_code }}</span>
+                    <span class="drg-name">{{ result.drg_name }}</span>
+                </div>
+                <span class="confidence-badge {{ confidence_class }}">{{ result.confidence }}置信</span>
+            </div>
+
+            {% if result.is_ambiguous %}
+            <div class="ambiguous-warning">
+                <strong>⚠ 歧义提示</strong>：存在多个可能的 DRG 组别，建议人工确认最终分组结果。
+            </div>
+
+            <!-- 歧义候选列表 -->
+            {% if result.candidates %}
+            <div class="candidates-section" style="margin-top: 20px;">
+                <h3 style="color: #856404; margin-bottom: 10px;">备选 DRG 组别（建议人工确认）</h3>
+                <table class="icd-table">
+                    <thead>
+                        <tr>
+                            <th>序号</th>
+                            <th>DRG 编码</th>
+                            <th>DRG 名称</th>
+                            <th>置信度</th>
+                            <th>匹配 ADRG</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for candidate in result.candidates %}
+                        <tr style="background: #fff3cd;">
+                            <td>{{ loop.index }}</td>
+                            <td class="code">{{ candidate.drg_code }}</td>
+                            <td class="name">{{ candidate.drg_name }}</td>
+                            <td>
+                                <span class="confidence-badge confidence-{{ candidate.confidence }}">
+                                    {{ candidate.confidence }}置信
+                                </span>
+                            </td>
+                            <td>
+                                {% for adrg in candidate.matched_adrgs %}
+                                {{ adrg.adrg_code }}({{ adrg.adrg_name }}){% if not loop.last %}, {% endif %}
+                                {% endfor %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+            {% endif %}
+
+            <div class="basis-clauses">
+                <h3>入组依据条款</h3>
+                <ul>
+                    {% for clause in result.basis_clauses %}
+                    <li>{{ clause }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+
+        <!-- 诊断信息 -->
+        <div class="section">
+            <h2>诊断信息</h2>
+            <table class="icd-table">
+                <thead>
+                    <tr>
+                        <th>类型</th>
+                        <th>ICD-10 编码</th>
+                        <th>诊断名称</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>主诊断</strong></td>
+                        <td class="code">{{ result.primary_diag }}</td>
+                        <td class="name">{{ icd10_name(result.primary_diag) }}</td>
+                    </tr>
+                    {% if result.secondary_diags %}
+                    {% for diag in result.secondary_diags %}
+                    <tr>
+                        <td>次诊断 {{ loop.index }}</td>
+                        <td class="code">{{ diag }}</td>
+                        <td class="name">{{ icd10_name(diag) }}</td>
+                    </tr>
+                    {% endfor %}
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 手术/操作信息 -->
+        {% if result.procedures %}
+        <div class="section">
+            <h2>手术/操作信息</h2>
+            <table class="icd-table">
+                <thead>
+                    <tr>
+                        <th>序号</th>
+                        <th>ICD-9-CM-3 编码</th>
+                        <th>手术名称</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for proc in result.procedures %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td class="code">{{ proc }}</td>
+                        <td class="name">{{ icd9_name(proc) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+
+        <!-- MDC/ADRG 匹配信息 -->
+        {% if result.matched_mdc or result.matched_adrgs %}
+        <div class="section">
+            <h2>分组匹配详情</h2>
+            <table class="icd-table">
+                <thead>
+                    <tr>
+                        <th>匹配类型</th>
+                        <th>编码</th>
+                        <th>名称</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if result.matched_mdc %}
+                    <tr>
+                        <td><strong>MDC 主诊分类</strong></td>
+                        <td class="code">{{ result.matched_mdc.mdc_code }}</td>
+                        <td class="name">{{ result.matched_mdc.mdc_name }}</td>
+                    </tr>
+                    {% endif %}
+                    {% if result.matched_adrgs %}
+                    {% for adrg in result.matched_adrgs %}
+                    <tr>
+                        <td>ADRG {{ loop.index }}</td>
+                        <td class="code">{{ adrg.adrg_code }}</td>
+                        <td class="name">{{ adrg.adrg_name }}</td>
+                    </tr>
+                    {% endfor %}
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+        {% endif %}
+
+        <!-- 页脚 -->
+        <div class="footer">
+            <p>本报告由 DRG 分组规则辅助工具自动生成，仅供参考，最终分组结果以医保部门审核为准。</p>
+            <p>生成时间：{{ now.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+        </div>
+    </div>
+</body>
+</html>
